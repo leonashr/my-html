@@ -510,7 +510,7 @@ tr:hover td {background:#fcfdfd}
     <div class="filters">
       <button class="filter active" data-filter="all">Semua</button>
       <button class="filter" data-filter="expense">Pengeluaran</button>
-      <button class="filter" data-filter="positive">Nilai positif</button>
+      <button class="filter" data-filter="positive">Deposit</button>
       <button class="filter" data-filter="docs">Ada dokumen</button>
     </div>
 
@@ -695,7 +695,7 @@ function renderSummary(data) {
         ? "Belum diisi"
         : rupiah(item.value);
 
-      // Pengeluaran ditampilkan sebagai nilai positif.
+      // Pengeluaran ditampilkan sebagai Deposit.
       if (index === 0 && n !== null) {
         value = rupiah(Math.abs(n));
       }
@@ -800,7 +800,7 @@ function renderTransactions() {
           </span>
         `;
 
-        typeHTML = '<span class="pill in">Nilai positif</span>';
+        typeHTML = '<span class="pill in">Deposit</span>';
 
       } else {
 
