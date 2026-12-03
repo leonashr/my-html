@@ -1,1 +1,1034 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f7f7">
+<title>Pemantauan Pengeluaran PDD</title>
 
+<style>
+:root {
+  --bg:#f4f7f7;
+  --white:#fff;
+  --ink:#17252d;
+  --muted:#718087;
+  --line:#e6ecec;
+  --teal:#14766f;
+  --teal-light:#e7f4f1;
+  --green:#16834c;
+  --red:#c44d4d;
+  --shadow:0 5px 22px rgba(20,45,50,.045);
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+
+button,input {font:inherit}
+a {text-decoration:none}
+
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:24px;
+}
+
+.header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:36px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo {
+  width:44px;
+  height:44px;
+  background:var(--teal);
+  color:white;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+}
+
+.brand-title {font-weight:800;font-size:15px}
+.brand-sub {font-size:11px;color:var(--muted);margin-top:3px}
+
+.actions {display:flex;gap:9px}
+
+.btn {
+  padding:11px 15px;
+  border:1px solid var(--line);
+  background:white;
+  color:var(--ink);
+  border-radius:11px;
+  font-size:12px;
+  font-weight:750;
+  cursor:pointer;
+}
+
+.btn.primary {
+  background:var(--teal);
+  color:white;
+  border-color:var(--teal);
+}
+
+.btn:disabled {opacity:.6}
+
+.eyebrow {
+  display:inline-block;
+  background:var(--teal-light);
+  color:var(--teal);
+  border-radius:30px;
+  padding:7px 11px;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.6px;
+}
+
+h1 {
+  font-size:clamp(29px,4vw,43px);
+  letter-spacing:-1.5px;
+  line-height:1.1;
+  margin:18px 0 12px;
+}
+
+.description {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+  max-width:720px;
+}
+
+.status-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:20px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.dot {
+  display:inline-block;
+  width:8px;
+  height:8px;
+  background:#aaa;
+  border-radius:50%;
+  margin-right:7px;
+}
+
+.dot.ok {background:#20a464}
+.dot.error {background:#d9534f}
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:30px 0 13px;
+  gap:10px;
+}
+
+.section-head h2 {
+  font-size:18px;
+  margin:0;
+  letter-spacing:-.5px;
+}
+
+.muted {font-size:11px;color:var(--muted)}
+
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+}
+
+.metric {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:19px;
+  box-shadow:var(--shadow);
+  min-width:0;
+}
+
+.metric-label {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:650;
+}
+
+.metric-value {
+  font-size:clamp(20px,2.6vw,27px);
+  font-weight:850;
+  letter-spacing:-.8px;
+  margin-top:14px;
+  overflow-wrap:anywhere;
+}
+
+.metric-desc {
+  color:var(--muted);
+  font-size:10px;
+  margin-top:6px;
+}
+
+.metric-icon {
+  float:right;
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+  background:#eef5f3;
+  border-radius:9px;
+}
+
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  margin-top:26px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+
+.panel-head {
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.panel-head h2 {
+  margin:0;
+  font-size:18px;
+}
+
+.panel-head p {
+  color:var(--muted);
+  font-size:11px;
+  margin:5px 0 0;
+}
+
+.toolbar {
+  display:flex;
+  gap:10px;
+  padding:0 20px 17px;
+  flex-wrap:wrap;
+}
+
+.search {
+  flex:1;
+  min-width:200px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  outline:none;
+  font-size:12px;
+}
+
+.search:focus {border-color:var(--teal)}
+
+.filters {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+
+.filter {
+  padding:9px 12px;
+  border:1px solid var(--line);
+  background:white;
+  border-radius:30px;
+  color:var(--muted);
+  font-size:11px;
+  cursor:pointer;
+}
+
+.filter.active {
+  background:var(--teal-light);
+  color:var(--teal);
+  border-color:#acd4cc;
+}
+
+.table-wrap {overflow-x:auto}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:650px;
+}
+
+th {
+  background:#fafcfc;
+  text-align:left;
+  padding:13px 19px;
+  color:#879397;
+  font-size:10px;
+  letter-spacing:.6px;
+}
+
+td {
+  padding:15px 19px;
+  border-top:1px solid #edf1f1;
+  font-size:12px;
+}
+
+tr:hover td {background:#fcfdfd}
+
+.item-name {font-weight:750}
+.item-sub {font-size:10px;color:var(--muted);margin-top:5px}
+
+.amount {
+  font-weight:800;
+  white-space:nowrap;
+}
+
+.negative {color:var(--red)}
+.positive {color:var(--green)}
+
+.pill {
+  display:inline-block;
+  border-radius:30px;
+  padding:6px 9px;
+  font-size:10px;
+  font-weight:800;
+}
+
+.pill.out {
+  background:#fff0ef;
+  color:var(--red);
+}
+
+.pill.in {
+  background:#eaf7ef;
+  color:var(--green);
+}
+
+.doc-btn {
+  display:inline-block;
+  background:var(--teal-light);
+  color:var(--teal);
+  padding:8px 11px;
+  border-radius:9px;
+  font-weight:800;
+  font-size:10px;
+  white-space:nowrap;
+}
+
+.no-doc {color:#a3adaf;font-size:10px}
+
+.empty {
+  text-align:center;
+  padding:40px 15px;
+  color:var(--muted);
+}
+
+.error-box {
+  display:none;
+  margin:0 20px 16px;
+  padding:13px;
+  background:#fff0ef;
+  color:#a83e3e;
+  border-radius:10px;
+  font-size:11px;
+  line-height:1.6;
+}
+
+.footer {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:17px 2px;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.footer a {color:var(--teal);font-weight:750}
+
+@media(max-width:750px) {
+  .container {padding:17px 13px 30px}
+  .header {margin-bottom:27px}
+  .metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .metric {padding:15px;border-radius:14px}
+  .metric-value {font-size:20px}
+  .panel-head {padding:16px}
+  .toolbar {padding:0 15px 15px}
+  .search {width:100%;flex-basis:100%}
+  .filters {width:100%}
+  .filter {flex:1;padding:9px 6px}
+  .actions .btn {padding:10px}
+  .actions .btn span {display:none}
+}
+
+@media(max-width:380px) {
+  .brand-sub {font-size:10px}
+  .metric-value {font-size:17px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header class="header">
+  <div class="brand">
+    <div class="logo">PDD</div>
+    <div>
+      <div class="brand-title">Pemantauan Pengeluaran</div>
+      <div class="brand-sub">
+        Penelitian Pascasarjana IPB · PDD Kompetitif
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a class="btn"
+       href="https://docs.google.com/spreadsheets/d/1GoJvwMjPclUiY88gCdeL5vkv-1_2D8z22zXz-M87CQ4/edit"
+       target="_blank">
+       ↗ <span>Buka spreadsheet</span>
+    </a>
+
+    <button class="btn primary" id="refreshBtn" onclick="loadData()">
+      ⟳ <span>Perbarui data</span>
+    </button>
+  </div>
+</header>
+
+
+<section>
+  <div class="eyebrow">● MONITORING KEUANGAN</div>
+
+  <h1>Pantau penggunaan dana penelitian.</h1>
+
+  <div class="description">
+    Ringkasan dana dan daftar transaksi ditampilkan langsung
+    dari spreadsheet pengeluaran. Halaman ini hanya untuk
+    melihat data; perubahan tetap dilakukan di Google Sheets.
+  </div>
+
+  <div class="status-row">
+    <div>
+      <i class="dot" id="statusDot"></i>
+      <span id="statusText">Menghubungkan...</span>
+    </div>
+
+    <div id="lastUpdated">
+      Pembaruan otomatis setiap 60 detik
+    </div>
+  </div>
+</section>
+
+
+<div class="section-head">
+  <h2>Ringkasan dana</h2>
+  <span class="muted" id="summaryStatus">Menunggu data...</span>
+</div>
+
+<section class="metrics" id="metrics">
+
+  <div class="metric">
+    <span class="metric-icon">↘</span>
+    <div class="metric-label">Total pengeluaran</div>
+    <div class="metric-value">Memuat...</div>
+    <div class="metric-desc">Akumulasi pengeluaran</div>
+  </div>
+
+  <div class="metric">
+    <span class="metric-icon">◉</span>
+    <div class="metric-label">Sisa saldo berjalan</div>
+    <div class="metric-value">Memuat...</div>
+    <div class="metric-desc">Saldo pencatatan</div>
+  </div>
+
+  <div class="metric">
+    <span class="metric-icon">▣</span>
+    <div class="metric-label">Dana tahap awal</div>
+    <div class="metric-value">Memuat...</div>
+    <div class="metric-desc">Alokasi tahap awal</div>
+  </div>
+
+  <div class="metric">
+    <span class="metric-icon">✓</span>
+    <div class="metric-label">Sisa tahap awal</div>
+    <div class="metric-value">Memuat...</div>
+    <div class="metric-desc">Saldo tahap awal</div>
+  </div>
+
+  <div class="metric">
+    <span class="metric-icon">＋</span>
+    <div class="metric-label">Dana tahap kedua</div>
+    <div class="metric-value">Memuat...</div>
+    <div class="metric-desc">Alokasi tahap kedua</div>
+  </div>
+
+  <div class="metric">
+    <span class="metric-icon">◷</span>
+    <div class="metric-label">Sisa tahap kedua</div>
+    <div class="metric-value">Memuat...</div>
+    <div class="metric-desc">Saldo tahap kedua</div>
+  </div>
+
+</section>
+
+
+<section class="panel">
+
+  <div class="panel-head">
+    <div>
+      <h2>Daftar transaksi</h2>
+      <p>Daftar belanja dan pencatatan dana dari spreadsheet</p>
+    </div>
+
+    <span class="muted" id="count">0 transaksi</span>
+  </div>
+
+  <div class="toolbar">
+
+    <input
+      class="search"
+      id="search"
+      type="search"
+      placeholder="Cari nama barang, aktivitas, atau nominal..."
+    >
+
+    <div class="filters">
+      <button class="filter active" data-filter="all">Semua</button>
+      <button class="filter" data-filter="expense">Pengeluaran</button>
+      <button class="filter" data-filter="positive">Nilai positif</button>
+      <button class="filter" data-filter="docs">Ada dokumen</button>
+    </div>
+
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ITEM / AKTIVITAS</th>
+          <th>NILAI</th>
+          <th>JENIS</th>
+          <th>DOKUMEN KWITANSI</th>
+        </tr>
+      </thead>
+
+      <tbody id="rows">
+        <tr>
+          <td colspan="4" class="empty">
+            Mengambil data...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer" style="padding:15px 20px">
+    <span id="visibleInfo">Sumber data: Google Sheets</span>
+    <a href="https://docs.google.com/spreadsheets/d/1GoJvwMjPclUiY88gCdeL5vkv-1_2D8z22zXz-M87CQ4/edit"
+       target="_blank">
+       Lihat sumber data ↗
+    </a>
+  </div>
+
+</section>
+
+<footer class="footer">
+  <span>Mode hanya-baca · Tidak mengubah spreadsheet</span>
+  <span>Refresh otomatis aktif</span>
+</footer>
+
+</div>
+
+
+<script>
+
+// ============================================
+// KONFIGURASI KONEKSI
+// ============================================
+
+// GANTI dengan URL Web App Apps Script milikmu.
+const API_URL = "https://script.google.com/macros/s/AKfycbzEksyYO86ovdqDPWfFWelaW9fYMteccD6_nLBGGE2mUsBPBzFJpyVdrDMdjHptKpHG/exec";
+
+let transactions = [];
+let activeFilter = "all";
+let currentScript = null;
+let requestTimer = null;
+
+
+// ============================================
+// FORMAT DATA
+// ============================================
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+
+function parseAmount(value) {
+  if (value === null || value === undefined) return null;
+
+  let s = String(value).trim()
+    .replace(/rp/ig,"")
+    .replace(/\s/g,"");
+
+  if (!s) return null;
+
+  s = s.replace(/\./g,"").replace(/,/g,".");
+
+  s = s.replace(/[^\d-]/g,"");
+
+  if (!s || s === "-") return null;
+
+  const n = Number(s);
+
+  return Number.isFinite(n) ? n : null;
+}
+
+
+function rupiah(value) {
+  const n = parseAmount(value);
+
+  if (n === null) return "Belum diisi";
+
+  return "Rp " + Math.abs(n).toLocaleString("id-ID");
+}
+
+
+// ============================================
+// STATUS KONEKSI
+// ============================================
+
+function setStatus(type, message) {
+  const dot = document.getElementById("statusDot");
+
+  dot.className = "dot";
+
+  if (type === "ok") dot.classList.add("ok");
+  if (type === "error") dot.classList.add("error");
+
+  document.getElementById("statusText").textContent = message;
+}
+
+
+function showError(message) {
+  const box = document.getElementById("errorBox");
+
+  box.style.display = "block";
+  box.textContent = message;
+}
+
+
+// ============================================
+// TAMPILKAN RINGKASAN DANA
+// ============================================
+
+function renderSummary(data) {
+
+  const items = [
+    {
+      label:"Total pengeluaran",
+      value:data.expense,
+      desc:"Akumulasi pengeluaran",
+      icon:"↘"
+    },
+    {
+      label:"Sisa saldo berjalan",
+      value:data.balance,
+      desc:"Saldo pencatatan",
+      icon:"◉"
+    },
+    {
+      label:"Dana tahap awal",
+      value:data.stage1,
+      desc:"Alokasi tahap awal",
+      icon:"▣"
+    },
+    {
+      label:"Sisa tahap awal",
+      value:data.stage1Remaining,
+      desc:"Saldo tahap awal",
+      icon:"✓"
+    },
+    {
+      label:"Dana tahap kedua",
+      value:data.stage2,
+      desc:"Alokasi tahap kedua",
+      icon:"＋"
+    },
+    {
+      label:"Sisa tahap kedua",
+      value:data.stage2Remaining,
+      desc:"Saldo tahap kedua",
+      icon:"◷"
+    }
+  ];
+
+  document.getElementById("metrics").innerHTML =
+    items.map((item,index) => {
+
+      const n = parseAmount(item.value);
+
+      let value = item.value === ""
+        ? "Belum diisi"
+        : rupiah(item.value);
+
+      // Pengeluaran ditampilkan sebagai nilai positif.
+      if (index === 0 && n !== null) {
+        value = rupiah(Math.abs(n));
+      }
+
+      return `
+        <div class="metric">
+          <span class="metric-icon">${item.icon}</span>
+          <div class="metric-label">${item.label}</div>
+          <div class="metric-value">${escapeHTML(value)}</div>
+          <div class="metric-desc">${item.desc}</div>
+        </div>
+      `;
+    }).join("");
+
+}
+
+
+// ============================================
+// TAMPILKAN TRANSAKSI
+// ============================================
+
+function renderTransactions() {
+
+  const query = document.getElementById("search")
+    .value.toLowerCase().trim();
+
+  const filtered = transactions.filter(item => {
+
+    const amount = parseAmount(item.amount);
+
+    const searchText = [
+      item.name,
+      item.amount
+    ].join(" ").toLowerCase();
+
+    const searchMatch = searchText.includes(query);
+
+    let filterMatch = true;
+
+    if (activeFilter === "expense") {
+      filterMatch = amount !== null && amount < 0;
+    }
+
+    if (activeFilter === "positive") {
+      filterMatch = amount !== null && amount > 0;
+    }
+
+    if (activeFilter === "docs") {
+      filterMatch = !!item.docUrl;
+    }
+
+    return searchMatch && filterMatch;
+  });
+
+
+  document.getElementById("count").textContent =
+    transactions.length + " transaksi";
+
+  document.getElementById("visibleInfo").textContent =
+    `Menampilkan ${filtered.length} dari ${transactions.length} transaksi`;
+
+
+  const tbody = document.getElementById("rows");
+
+  if (!filtered.length) {
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" class="empty">
+          Tidak ada transaksi yang sesuai.
+        </td>
+      </tr>
+    `;
+
+    return;
+  }
+
+
+  tbody.innerHTML = filtered.map(item => {
+
+    const amount = parseAmount(item.amount);
+
+    let amountHTML = "—";
+    let typeHTML = '<span class="muted">—</span>';
+
+    if (amount !== null) {
+
+      if (amount < 0) {
+        amountHTML = `
+          <span class="amount negative">
+            − ${rupiah(amount)}
+          </span>
+        `;
+
+        typeHTML = '<span class="pill out">Pengeluaran</span>';
+
+      } else if (amount > 0) {
+
+        amountHTML = `
+          <span class="amount positive">
+            + ${rupiah(amount)}
+          </span>
+        `;
+
+        typeHTML = '<span class="pill in">Nilai positif</span>';
+
+      } else {
+
+        amountHTML = rupiah(amount);
+        typeHTML = '<span class="muted">Nol</span>';
+      }
+
+    } else if (item.amount) {
+      amountHTML = escapeHTML(item.amount);
+    }
+
+
+    // Tombol hanya muncul jika URL dokumen tersedia.
+    const documentHTML = item.docUrl
+      ? `
+        <a class="doc-btn"
+           href="${escapeHTML(item.docUrl)}"
+           target="_blank"
+           rel="noopener noreferrer">
+           ↗ Cek Dokumen
+        </a>
+      `
+      : '<span class="no-doc">Belum ada dokumen</span>';
+
+
+    return `
+      <tr>
+        <td>
+          <div class="item-name">${escapeHTML(item.name)}</div>
+          <div class="item-sub">Baris ${item.row} spreadsheet</div>
+        </td>
+
+        <td>${amountHTML}</td>
+
+        <td>${typeHTML}</td>
+
+        <td>${documentHTML}</td>
+      </tr>
+    `;
+
+  }).join("");
+
+}
+
+
+// ============================================
+// CALLBACK DARI GOOGLE APPS SCRIPT
+// ============================================
+
+window.pddReceiveData = function(data) {
+
+  clearTimeout(requestTimer);
+
+  if (currentScript) {
+    currentScript.remove();
+    currentScript = null;
+  }
+
+  if (!data || !data.ok) {
+
+    setStatus("error","Gagal membaca spreadsheet");
+
+    showError(
+      data?.error || "Respons Apps Script tidak valid."
+    );
+
+    return;
+  }
+
+  // Simpan data transaksi
+  transactions = data.transactions || [];
+
+  // Tampilkan ringkasan
+  renderSummary(data.summary);
+
+  // Tampilkan tabel
+  renderTransactions();
+
+  // Status koneksi
+  setStatus("ok","Terhubung · data berhasil diperbarui");
+
+  document.getElementById("summaryStatus").textContent =
+    "Data berhasil dimuat";
+
+  document.getElementById("lastUpdated").textContent =
+    "Terakhir diperbarui: " +
+    new Date(data.updatedAt).toLocaleTimeString("id-ID");
+
+  document.getElementById("errorBox").style.display = "none";
+
+};
+
+
+// ============================================
+// AMBIL DATA MELALUI JSONP
+// ============================================
+
+function loadData() {
+
+  const btn = document.getElementById("refreshBtn");
+
+  if (currentScript) {
+    currentScript.remove();
+    currentScript = null;
+  }
+
+  if (
+    !API_URL ||
+    API_URL === "TEMPEL_URL_APPS_SCRIPT_DI_SINI"
+  ) {
+
+    setStatus("error","URL Apps Script belum diatur");
+
+    showError(
+      "Masukkan URL Web App Apps Script pada variabel API_URL."
+    );
+
+    return;
+  }
+
+
+  btn.disabled = true;
+  btn.innerHTML = "⟳ <span>Memuat...</span>";
+
+  setStatus("loading","Mengambil data spreadsheet...");
+
+
+  const script = document.createElement("script");
+
+  currentScript = script;
+
+  script.src =
+    API_URL +
+    "?callback=pddReceiveData&_=" +
+    Date.now();
+
+  script.async = true;
+
+
+  script.onload = function() {
+    btn.disabled = false;
+    btn.innerHTML = "⟳ <span>Perbarui data</span>";
+  };
+
+
+  script.onerror = function() {
+
+    clearTimeout(requestTimer);
+
+    setStatus("error","Koneksi Apps Script gagal");
+
+    showError(
+      "Tidak dapat mengakses Apps Script. " +
+      "Periksa URL deployment, izin akses Anyone, " +
+      "dan status deployment."
+    );
+
+    currentScript = null;
+
+    btn.disabled = false;
+    btn.innerHTML = "⟳ <span>Perbarui data</span>";
+
+    script.remove();
+  };
+
+
+  document.body.appendChild(script);
+
+
+  requestTimer = setTimeout(() => {
+
+    if (currentScript === script) {
+
+      script.remove();
+      currentScript = null;
+
+      setStatus("error","Permintaan melebihi batas waktu");
+
+      showError(
+        "Apps Script belum memberikan respons. " +
+        "Periksa deployment dan coba lagi."
+      );
+
+      btn.disabled = false;
+      btn.innerHTML = "⟳ <span>Perbarui data</span>";
+    }
+
+  },15000);
+
+}
+
+
+// ============================================
+// SEARCH DAN FILTER
+// ============================================
+
+document.getElementById("search")
+  .addEventListener("input",renderTransactions);
+
+
+document.querySelectorAll(".filter")
+  .forEach(button => {
+
+    button.addEventListener("click",() => {
+
+      activeFilter = button.dataset.filter;
+
+      document.querySelectorAll(".filter")
+        .forEach(b => b.classList.remove("active"));
+
+      button.classList.add("active");
+
+      renderTransactions();
+
+    });
+
+  });
+
+
+// ============================================
+// INISIALISASI
+// ============================================
+
+loadData();
+
+setInterval(loadData,60000);
+
+</script>
+
+</body>
+</html>
