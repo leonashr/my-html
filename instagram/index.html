@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Bagikan perkiraan lokasi</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#17212b;font:16px/1.6 system-ui,sans-serif}main{max-width:520px;margin:7vh auto;padding:24px;background:#fff;border:1px solid #dce2e8;border-radius:18px}h1{font-size:26px;line-height:1.25}p{color:#52606d}button,a.action{display:block;width:100%;margin:12px 0;padding:13px;border:1px solid #173d56;border-radius:9px;font:inherit;text-align:center;cursor:pointer;background:#173d56;color:white;text-decoration:none}button.secondary,a.action{background:white;color:#173d56}button:disabled{opacity:.5;cursor:default}label{display:flex;gap:10px;align-items:flex-start}input{margin-top:7px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:14px;border-radius:8px;font:inherit}small{color:#52606d}[hidden]{display:none!important}@media(max-width:560px){main{margin:16px}}</style></head>
+<body><main><h1>Bagikan perkiraan lokasi</h1><p>Halaman ini membantu Anda membagikan perkiraan lokasi jaringan internet kepada orang yang Anda pilih. Lokasi berdasarkan IP tidak menunjukkan posisi GPS atau alamat rumah yang akurat.</p><p>Jika Anda melanjutkan, alamat IP publik perangkat akan diproses oleh layanan pihak ketiga <a href="https://ipapi.co/" target="_blank" rel="noopener noreferrer">ipapi.co</a> untuk mendapatkan perkiraan kota dan koordinat. Halaman ini tidak mengirimkan hasil kepada pemilik situs, tidak menyimpan riwayat, dan tidak mengambil lokasi otomatis saat dibuka.</p><label><input id="consent" type="checkbox"> <span>Saya setuju memeriksa perkiraan lokasi jaringan saya. Saya dapat memilih sendiri apakah akan membagikan hasilnya.</span></label><button id="check" disabled>Periksa lokasi saya</button><button id="clear" class="secondary">Batal / hapus hasil</button><p id="status" role="status" aria-live="polite"></p><section id="result" hidden><h2>Pratinjau hasil</h2><pre id="preview"></pre><a id="map" class="action" target="_blank" rel="noopener noreferrer">Lihat di OpenStreetMap</a><button id="share">Bagikan hasil sendiri</button><button id="copy" class="secondary">Salin hasil</button><small>Anda menentukan penerima melalui menu berbagi atau dengan menempelkan hasil dalam pesan. Tidak ada pengiriman otomatis. Alamat IP mentah tidak disertakan.</small></section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let message='', request=null, generation=0;
+function reset(){generation++;if(request)request.abort();request=null;message='';$('preview').textContent='';$('map').removeAttribute('href');$('result').hidden=true;$('status').textContent='';$('consent').checked=false;$('check').disabled=true;}
+$('clear').onclick=reset;
+$('consent').onchange=()=>{if(!$('consent').checked)reset();else $('check').disabled=false;};
+$('check').onclick=async()=>{
+ if(!$('consent').checked)return;
+ const current=++generation; request=new AbortController();$('check').disabled=true;$('result').hidden=true;$('status').textContent='Memeriksa perkiraan lokasi jaringan...';
+ const timeout=setTimeout(()=>request?.abort(),12000);
+ try{
+ const r=await fetch('https://ipapi.co/json/',{signal:request.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!r.ok)throw Error();const d=await r.json();if(current!==generation)return;
+ const lat=d.latitude,lon=d.longitude;
+ if(d.error||typeof lat!=='number'||typeof lon!=='number'||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw Error();
+ const a=lat.toFixed(2),b=lon.toFixed(2);
+ const map='https://www.openstreetmap.org/?mlat='+a+'&mlon='+b+'#map=10/'+a+'/'+b;
+ message='Perkiraan lokasi jaringan (bukan GPS)\nWilayah: '+[d.city,d.region,d.country_name].filter(Boolean).join(', ')+'\nKoordinat perkiraan: '+a+', '+b+'\nWaktu: '+new Date().toLocaleString('id-ID')+'\nPeta: '+map;
+ $('preview').textContent=message;$('map').href=map;$('result').hidden=false;$('status').textContent='Hasil siap diperiksa. Bagikan hanya jika Anda bersedia.';
+ }catch(e){if(current===generation)$('status').textContent='Lokasi belum dapat diperoleh. Layanan mungkin tidak tersedia; coba lagi nanti.';}
+ finally{clearTimeout(timeout);if(current===generation){request=null;$('check').disabled=!$('consent').checked;}}
+};
+$('share').onclick=async()=>{if(!message)return;if(navigator.share){try{await navigator.share({text:message});}catch(e){if(e.name!=='AbortError')$('status').textContent='Gunakan tombol Salin hasil.';}}else{$('status').textContent='Menu berbagi tidak tersedia. Gunakan tombol Salin hasil.';}};
+$('copy').onclick=async()=>{if(!message)return;try{await navigator.clipboard.writeText(message);$('status').textContent='Hasil disalin. Anda dapat memilih penerimanya.';}catch(e){$('status').textContent='Silakan salin teks pratinjau secara manual.';}};
+</script></body></html>
